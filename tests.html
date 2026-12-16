@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <title>확인 사례 - My Love Map</title>
+  <style>
+    main { max-width: 1100px; }
+    th:nth-child(1), td:nth-child(1),
+    th:nth-child(2), td:nth-child(2),
+    th:nth-child(6), td:nth-child(6) { white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+  <header id="top">
+    <h1>My Love Map</h1>
+    <h2>추천 객체 확인 사례</h2>
+    <nav>
+      <ul>
+        <li><a href="index.html">처음으로</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>결과</h2>
+      <p>이 페이지를 열면 recommend.js의 객체로 아래 사례를 실행하고, 실제 결과를 예상 결과와 비교합니다.<br>
+         결과 칸은 "요청의 결과 / 요청 뒤의 상태" 순서로 적었습니다.</p>
+      <p id="summary"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>번호</th>
+            <th>분류</th>
+            <th>입력·요청 조건</th>
+            <th>예상 결과</th>
+            <th>실제 결과</th>
+            <th>통과</th>
+          </tr>
+        </thead>
+        <tbody id="result-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="recommend.js"></script>
+  <script>
+    // ========================= 확인 도구 =========================
+
+    class RecordingView {
+        #count = 0;
+
+        render(box, service) {
+            this.#count++;
+        }
+
+        renderCount() {
+            return this.#count;
+        }
+    }
+
+    function input(nickname, genre, creator, title, message) {
+        return { nickname: nickname, genre: genre, creator: creator, title: title, message: message };
+    }
+
+    function attempt(action) {
+        try {
+            action();
+            return "허용";
+        }
+        catch (error) {
+            return "거부(" + error.message + ")";
+        }
+    }
+
+    const results = [];
+
+    function check(kind, request, expected, run) {
+        let actual = "";
+        try {
+            actual = String(run());
+        }
+        catch (error) {
+            actual = "예상하지 못한 오류: " + error.message;
+        }
+        results.push({ kind: kind, request: request, expected: expected, actual: actual });
+    }
+
+    const BEFORE_MUSIC = "두리님은 소리로 희노애락을 담는 ヨルシカ의 노래 「ただ君に晴れ」을(를) 추천해주셨어요. 장르는 J-POP이에요.";
+    const BEFORE_BOOK = "하나님은 단 두 가지 색으로 시공간을 넘나드는 김초엽 작가님의 책 『지구 끝의 온실』을 추천해주셨어요. 장르는 소설이며 \"따뜻한 SF\"라는 이유를 적어주셨어요.";
+    const BEFORE_ANIME = "세찌님은 모든 것 하나하나에 이유를 담아 만든 WIT STUDIO의 애니메이션 『스파이 패밀리』를 추천해주셨어요. 장르는 일상이며 \"따뜻한 웃음\"이라는 이유를 적어주셨어요.";
+
+
+    // ========================= 정상 동작 =========================
+
+    check("정상 (기존 문장 유지)", "음악 추천 받기: 두리 / J-POP / ヨルシカ / ただ君に晴れ / 이유 없음",
+        BEFORE_MUSIC,
+        function () {
+            const service = new RecommendService(new RecommendationBox(), new RecordingView());
+            return service.receive("music", input("두리", "J-POP", "ヨルシカ", "ただ君に晴れ", "")).describe();
+        });
+
+    check("정상 (기존 문장 유지)", "책 추천 받기: 하나 / 소설 / 김초엽 / 지구 끝의 온실 / 따뜻한 SF",
+        BEFORE_BOOK,
+        function () {
+            const service = new RecommendService(new RecommendationBox(), new RecordingView());
+            return service.receive("book", input("하나", "소설", "김초엽", "지구 끝의 온실", "따뜻한 SF")).describe();
+        });
+
+    check("정상 (기존 문장 유지)", "애니메이션 추천 받기: 세찌 / 일상 / WIT STUDIO / 스파이 패밀리 / 따뜻한 웃음",
+        BEFORE_ANIME,
+        function () {
+            const service = new RecommendService(new RecommendationBox(), new RecordingView());
+            return service.receive("anime", input("세찌", "일상", "WIT STUDIO", "스파이 패밀리", "따뜻한 웃음")).describe();
+        });
+
+    check("정상", "추천 2개를 받은 뒤 0번 고르기",
+        "허용 / 선택 0, 개수 2, 그리기 3회",
+        function () {
+            const box = new RecommendationBox();
+            const view = new RecordingView();
+            const service = new RecommendService(box, view);
+            service.receive("book", input("하나", "소설", "김초엽", "지구 끝의 온실", ""));
+            service.receive("music", input("두리", "J-POP", "ヨルシカ", "ただ君に晴れ", ""));
+            const result = attempt(function () { service.select(0); });
+            return result + " / 선택 " + box.selectedIndex() + ", 개수 " + box.count() + ", 그리기 " + view.renderCount() + "회";
+        });
+
+    check("정상", "0번을 펼친 상태에서 0번 다시 고르기",
+        "허용 / 선택 -1",
+        function () {
+            const box = new RecommendationBox();
+            box.add(new BookRecommendation("하나", "소설", "김초엽", "지구 끝의 온실", ""));
+            box.select(0);
+            const result = attempt(function () { box.select(0); });
+            return result + " / 선택 " + box.selectedIndex();
+        });
+
+    check("정상 (화면 표시)", "추천 2개(하나, 둘)를 담고 1번을 펼친 뒤 View로 그리기 (*는 굵게 표시된 닉네임)",
+        "받은 추천 2개 (닉네임을 누르면 내용이 보여요) / 둘* · 하나 / 둘님은 소리로 희노애락을 담는 N.Flying의 노래 「그 밤」을 추천해주셨어요. 장르는 밴드이에요.",
+        function () {
+            const msgBox = document.createElement("p");
+            const listBox = document.createElement("p");
+            const detailBox = document.createElement("div");
+            const box = new RecommendationBox();
+            box.add(new BookRecommendation("하나", "소설", "김초엽", "지구 끝의 온실", ""));
+            box.add(new MusicRecommendation("둘", "밴드", "N.Flying", "그 밤", ""));
+            box.select(1);
+            const service = new RecommendService(box, new RecordingView());
+            new RecommendationView(msgBox, listBox, detailBox).render(box, service);
+
+            const names = [];
+            for (const link of listBox.querySelectorAll("a")) {
+                if (link.style.fontWeight === "bold") {
+                    names.push(link.textContent + "*");
+                }
+                else {
+                    names.push(link.textContent);
+                }
+            }
+            return msgBox.textContent + " / " + names.join(" · ") + " / " + detailBox.textContent;
+        });
+
+
+    // ========================= 경계·예외 상황 =========================
+
+    check("예외", "닉네임이 공백 3칸인 추천 받기",
+        "거부(닉네임을 입력해주세요.) / 개수 0, 그리기 0회",
+        function () {
+            const box = new RecommendationBox();
+            const view = new RecordingView();
+            const service = new RecommendService(box, view);
+            const result = attempt(function () { service.receive("music", input("   ", "J-POP", "ヨルシカ", "ただ君に晴れ", "")); });
+            return result + " / 개수 " + box.count() + ", 그리기 " + view.renderCount() + "회";
+        });
+
+    check("예외", "제목이 빈 책 추천 받기",
+        "거부(제목을 입력해주세요.) / 개수 0",
+        function () {
+            const box = new RecommendationBox();
+            const service = new RecommendService(box, new RecordingView());
+            const result = attempt(function () { service.receive("book", input("하나", "소설", "김초엽", "", "")); });
+            return result + " / 개수 " + box.count();
+        });
+
+    check("예외", "종류가 \"game\"인 추천 받기 (폼에 없는 종류)",
+        "거부(알 수 없는 추천 종류입니다.) / 개수 0",
+        function () {
+            const box = new RecommendationBox();
+            const service = new RecommendService(box, new RecordingView());
+            const result = attempt(function () { service.receive("game", input("넷", "액션", "Mossmouth", "Spelunky", "")); });
+            return result + " / 개수 " + box.count();
+        });
+
+    check("경계", "빈 보관함에서 0번 고르기",
+        "거부(없는 추천은 고를 수 없습니다.) / 선택 -1",
+        function () {
+            const box = new RecommendationBox();
+            const result = attempt(function () { box.select(0); });
+            return result + " / 선택 " + box.selectedIndex();
+        });
+
+    check("예외", "보관함에 추천 객체가 아닌 값(문자열) 담기",
+        "거부(추천 객체만 담을 수 있습니다.) / 개수 0",
+        function () {
+            const box = new RecommendationBox();
+            const result = attempt(function () { box.add("두리님의 추천"); });
+            return result + " / 개수 " + box.count();
+        });
+
+
+    // ========================= 상태 유지 =========================
+
+    check("상태 유지", "추천 2개 중 1번을 펼친 상태에서 없는 5번 고르기",
+        "거부(없는 추천은 고를 수 없습니다.) / 선택 1",
+        function () {
+            const box = new RecommendationBox();
+            box.add(new BookRecommendation("하나", "소설", "김초엽", "지구 끝의 온실", ""));
+            box.add(new MusicRecommendation("둘", "밴드", "N.Flying", "그 밤", ""));
+            box.select(1);
+            const result = attempt(function () { box.select(5); });
+            return result + " / 선택 " + box.selectedIndex();
+        });
+
+    check("상태 유지", "추천 2개 중 0번을 펼친 상태에서 새 추천 받기",
+        "허용 / 선택 0, 개수 3",
+        function () {
+            const box = new RecommendationBox();
+            const service = new RecommendService(box, new RecordingView());
+            service.receive("book", input("하나", "소설", "김초엽", "지구 끝의 온실", ""));
+            service.receive("music", input("둘", "밴드", "N.Flying", "그 밤", ""));
+            service.select(0);
+            const result = attempt(function () { service.receive("anime", input("셋", "일상", "WIT STUDIO", "스파이 패밀리", "")); });
+            return result + " / 선택 " + box.selectedIndex() + ", 개수 " + box.count();
+        });
+
+    check("상태 유지", "추천 2개가 있는 보관함에 빈 닉네임 추천 받기",
+        "거부(닉네임을 입력해주세요.) / 개수 2, 첫 추천 하나",
+        function () {
+            const box = new RecommendationBox();
+            const service = new RecommendService(box, new RecordingView());
+            service.receive("book", input("하나", "소설", "김초엽", "지구 끝의 온실", ""));
+            service.receive("music", input("둘", "밴드", "N.Flying", "그 밤", ""));
+            const result = attempt(function () { service.receive("music", input("", "J-POP", "ヨルシカ", "ただ君に晴れ", "")); });
+            return result + " / 개수 " + box.count() + ", 첫 추천 " + box.snapshot()[0].nickname();
+        });
+
+    check("상태 유지", "snapshot()으로 받은 배열에 추천을 직접 추가",
+        "거부 / 개수 1",
+        function () {
+            const box = new RecommendationBox();
+            box.add(new BookRecommendation("하나", "소설", "김초엽", "지구 끝의 온실", ""));
+            let result = "허용";
+            try {
+                box.snapshot().push(new MusicRecommendation("둘", "밴드", "N.Flying", "그 밤", ""));
+            }
+            catch (error) {
+                result = "거부";
+            }
+            return result + " / 개수 " + box.count();
+        });
+
+
+    // ========================= 확장·변경 =========================
+
+    class GameRecommendation extends Recommendation {
+        subject() {
+            return "직접 해 보고 싶어지는 " + this.creator() + "의 게임 「" + this.title() + "」";
+        }
+    }
+
+    class UnfinishedRecommendation extends Recommendation {
+    }
+
+    check("확장", "새 종류 GameRecommendation(이 페이지에서 정의)을 보관함에 담고 문장 만들기",
+        "허용 / 넷님은 직접 해 보고 싶어지는 Mossmouth의 게임 「Spelunky」을(를) 추천해주셨어요. 장르는 액션이에요.",
+        function () {
+            const box = new RecommendationBox();
+            const game = new GameRecommendation("넷", "액션", "Mossmouth", "Spelunky", "");
+            const result = attempt(function () { box.add(game); });
+            return result + " / " + box.snapshot()[0].describe();
+        });
+
+    check("확장", "subject()를 재정의하지 않은 하위 클래스로 문장 만들기",
+        "거부(하위 클래스가 subject()를 재정의해야 합니다.)",
+        function () {
+            const unfinished = new UnfinishedRecommendation("다섯", "일상", "누군가", "무언가", "");
+            return attempt(function () { unfinished.describe(); });
+        });
+
+
+    // ========================= 결과 표시 =========================
+
+    let passCount = 0;
+    const rows = document.getElementById("result-rows");
+
+    for (let i = 0; i < results.length; i++) {
+        const item = results[i];
+        const pass = item.actual === item.expected;
+        const row = document.createElement("tr");
+        const cells = [String(i + 1), item.kind, item.request, item.expected, item.actual, pass ? "통과" : "실패"];
+
+        for (const text of cells) {
+            const cell = document.createElement("td");
+            cell.textContent = text;
+            row.appendChild(cell);
+        }
+        row.lastChild.style.color = pass ? "#0c7a3d" : "#c33d2f";
+        row.lastChild.style.fontWeight = "bold";
+        rows.appendChild(row);
+
+        if (pass) {
+            passCount++;
+        }
+    }
+
+    document.getElementById("summary").textContent = "확인 사례 " + results.length + "개 중 " + passCount + "개 통과";
+  </script>
+
+</body>
+</html>

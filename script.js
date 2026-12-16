@@ -97,69 +97,45 @@ function toggleEspecially() {
 
 // ========================= 취향 추천받기 영역 =========================
 
-const categoryNames = {
-    music: "음악",
-    book: "책",
-    anime: "애니메이션"
-};
-
 function readRecommend() {
     return {
-        nickname: document.getElementById("nickname").value.trim(),
-        category: categoryNames[document.getElementById("category").value],
-        genre: document.getElementById("genre").value.trim(),
-        creator: document.getElementById("creator").value.trim(),
-        title: document.getElementById("title").value.trim(),
-        message: document.getElementById("message").value.trim()
+        nickname: document.getElementById("nickname").value,
+        genre: document.getElementById("genre").value,
+        creator: document.getElementById("creator").value,
+        title: document.getElementById("title").value,
+        message: document.getElementById("message").value
     };
 }
 
-function checkRecommend(data) {
-    let errorMsg = "";
-
-    if (data.nickname === "") {
-        errorMsg = "닉네임을 입력해주세요.";
-    }
-    else if (data.genre === "") {
-        errorMsg = "장르를 입력해주세요.";
-    }
-    else if (data.creator === "") {
-        errorMsg = "가수/작가/제작사를 입력해주세요.";
-    }
-    else if (data.title === "") {
-        errorMsg = "제목을 입력해주세요.";
-    }
-    else {
-        errorMsg = "";
-    }
-    return errorMsg;
+function clearRecommendForm() {
+    document.getElementById("nickname").value = "";
+    document.getElementById("category").value = "music";
+    document.getElementById("genre").value = "";
+    document.getElementById("creator").value = "";
+    document.getElementById("title").value = "";
+    document.getElementById("message").value = "";
+    document.getElementById("char-count").textContent = "글자 수: 0";
 }
 
 function submitRecommend(event) {
     event.preventDefault();
 
-    const data = readRecommend();
-    const errorMsg = checkRecommend(data);
     const formMsg = document.getElementById("form-msg");
+    const category = document.getElementById("category").value;
+    let recommendation = null;
 
-    if (errorMsg === "") {
-        receivedList.push(data);
-        showReceived();
-        document.getElementById("nickname").value = "";
-        document.getElementById("category").value = "music";
-        document.getElementById("genre").value = "";
-        document.getElementById("creator").value = "";
-        document.getElementById("title").value = "";
-        document.getElementById("message").value = "";
-        document.getElementById("char-count").textContent = "글자 수: 0";
-        
-        formMsg.textContent = data.nickname + "님, 추천 고맙습니다! 아래 받은 추천에 담아뒀어요.";
-        formMsg.style.color = "#0c7a3d";
+    try {
+        recommendation = recommendService.receive(category, readRecommend());
     }
-    else {
-        formMsg.textContent = errorMsg;
+    catch (error) {
+        formMsg.textContent = error.message;
         formMsg.style.color = "#c33d2f";
+        return;
     }
+
+    clearRecommendForm();
+    formMsg.textContent = recommendation.nickname() + "님, 추천 고맙습니다! 아래 받은 추천에 담아뒀어요.";
+    formMsg.style.color = "#0c7a3d";
 }
 
 function updateCharCount() {
@@ -170,142 +146,6 @@ function updateCharCount() {
 function resetRecommend() {
     document.getElementById("char-count").textContent = "글자 수: 0";
     document.getElementById("form-msg").textContent = "";
-}
-
-
-// ========================= 받은 추천 영역 =========================
-
-const receivedList = [ ];
-let selectedReceived = -1;
-
-function checkBatchim(word) {
-    const code = word.slice(-1).charCodeAt(0) - 44032;
-
-    if (code < 0 || code > 11171) {
-        return "unknown";
-    }
-    else if (code % 28 === 0) {
-        return "no";
-    }
-    else {
-        return "yes";
-    }
-}
-
-function getObjectParticle(word) {
-    const batchim = checkBatchim(word);
-
-    if (batchim === "unknown") {
-        return "을(를)";
-    }
-    else if (batchim === "no") {
-        return "를"; //받침 X
-    }
-    else {
-        return "을"; //받침 O
-    }
-}
-
-function getReasonParticle(reason) {
-    if (checkBatchim(reason) === "yes") {
-        return "이라는";
-    }
-    else {
-        return "라는";
-    }
-}
-
-function makeRecommendText(item) {
-    let text = "";
-    const particle = getObjectParticle(item.title);
-
-    if (item.category === "책") {
-        text = item.nickname + "님은 단 두 가지 색으로 시공간을 넘나드는 " + item.creator + " 작가님의 책 『" + item.title + "』" + particle + " 추천해주셨어요.";
-    }
-    else if (item.category === "음악") {
-        text = item.nickname + "님은 소리로 희노애락을 담는 " + item.creator + "의 노래 「" + item.title + "」" + particle + " 추천해주셨어요.";
-    }
-    else {
-        text = item.nickname + "님은 모든 것 하나하나에 이유를 담아 만든 " + item.creator + "의 애니메이션 『" + item.title + "』" + particle + " 추천해주셨어요.";
-    }
-
-    if (item.message === "") {
-        text += " 장르는 " + item.genre + "이에요.";
-    }
-    else {
-        text += " 장르는 " + item.genre + "이며 \"" + item.message + "\"" + getReasonParticle(item.message) + " 이유를 적어주셨어요.";
-    }
-    return text;
-}
-
-function showReceived() {
-    let listHtml = "";
-
-    const listBox = document.getElementById("received-list");
-    const receivedMsg = document.getElementById("received-msg");
-
-    for (let i = receivedList.length - 1; i >= 0; i--) {
-        listHtml += "<a href=\"#\" id=\"received-link-" + i + "\">" + receivedList[i].nickname + "</a>";
-        if (i > 0) {
-            listHtml += " · ";
-        }
-    }
-    listBox.innerHTML = listHtml;
-
-    for (let i = 0; i < receivedList.length; i++) {
-        document.getElementById("received-link-" + i).addEventListener("click", function (event) {
-            event.preventDefault();
-            selectReceived(i);
-        });
-    }
-
-    if (receivedList.length === 0) {
-        receivedMsg.innerHTML = "아직 받은 추천이 없습니다.";
-    }
-    else {
-        receivedMsg.innerHTML = "받은 추천 " + receivedList.length + "개 (닉네임을 누르면 내용이 보여요)";
-    }
-    showReceivedDetail();
-}
-
-function selectReceived(index) {
-    if (selectedReceived === index) {
-        selectedReceived = -1;
-    } else {
-        selectedReceived = index;
-    }
-    showReceivedDetail();
-}
-
-function showReceivedDetail() {
-    const detailBox = document.getElementById("received-detail");
-
-    for (let i = 0; i < receivedList.length; i++) {
-        
-        const link = document.getElementById("received-link-" + i);
-
-        if (i === selectedReceived) {
-            link.style.fontWeight = "bold";
-            link.style.color = "#0c0ca4";
-            link.style.backgroundColor = "#ceceff";
-            link.style.padding = "2px 8px";
-            link.style.borderRadius = "10px";
-        }
-        else {
-            link.style.fontWeight = "";
-            link.style.color = "";
-            link.style.backgroundColor = "";
-            link.style.padding = "";
-            link.style.borderRadius = "";
-        }
-    }
-
-    if (selectedReceived === -1) {
-        detailBox.innerHTML = "";
-    }
-    else {
-        detailBox.innerHTML = makeRecommendText(receivedList[selectedReceived]);
-    }
 }
 
 
@@ -425,9 +265,18 @@ function hideBubble() {
 
 // ========================= 실행 영역 =========================
 
+const recommendService = new RecommendService(
+    new RecommendationBox(),
+    new RecommendationView(
+        document.getElementById("received-msg"),
+        document.getElementById("received-list"),
+        document.getElementById("received-detail")
+    )
+);
+
 showEspecially();
 showStats();
-showReceived();
+recommendService.refresh();
 
 updateClock();
 setInterval(updateClock, 1000);

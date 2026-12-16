@@ -1,0 +1,210 @@
+/* ============= 기본 ============== */
+
+html {
+    scroll-behavior: smooth;
+}
+body {
+    font-family: 'Pretendard', 'Noto Sans', sans-serif;
+    font-size: 18px;
+    color: #222222;
+    background-color: #f0f0ff;
+    margin: 0;
+}
+a {
+    color: #8080ff;
+}
+
+
+
+/* ============== 헤더 ============= */
+
+header {
+    background-color: white;
+    text-align: center;
+    padding: 20px;
+}
+header h1 {
+     color: #4646e1;
+     letter-spacing: -1px;
+     text-decoration-line: underline;
+     font-size: 45px;
+     margin: 10px 0;
+}
+header h2 {
+     color: #393939;
+     letter-spacing: 2px;
+     font-size: 22px;
+     font-weight: normal;
+     margin: 0 0 15px;
+}
+header p {
+     color:#1a1a35;
+     line-height: 1.7;
+}
+
+
+
+/* ============== 내비게이션 ============= */
+
+nav ul {
+     list-style-type: none;
+     margin: 0;
+     padding: 0;
+}
+nav li {
+     display: inline-block;
+     margin: 4px;
+}
+nav li a {
+     display: block;
+     padding: 8px 20px;
+     border: 1px solid #1a1a35;
+     border-radius: 18px;
+     color: #373737;
+     text-decoration: none;
+     background-color: white;
+}
+nav li a:hover,
+nav li a:focus {
+     color: white;
+     background-color: #8080ff;
+}
+
+
+/* ============== 본문 ============== */
+
+main {
+     max-width: 800px;
+     margin: 0 auto;
+     padding: 20px 18px;
+}
+section {
+     margin-bottom: 30px;
+     padding: 10px 25px 20px;
+     background-color: white;
+     border: 2px solid #8080ff;
+     border-radius: 10px;
+}
+section h2 {
+     font-size: 24px;
+     letter-spacing: 1px;
+     padding-bottom: 6px;
+     border-bottom: 3px solid #8080ff;
+}
+section h3 {
+     font-size: 20px;
+     padding-left: 10px;
+     border-left: 6px solid #8080ff;
+}
+section p,
+section li {
+     line-height: 1.7;
+}
+
+
+
+/* ============== 표 ============== */
+
+table {
+     width: 100%;
+     border-collapse: collapse;
+}
+caption {
+     text-align: left;
+     font-weight: bold;
+     padding-bottom: 6px;
+}
+th,
+td {
+     border: 1px solid grey;
+     text-align: left;
+     padding: 4px 10px;
+}
+td.especially {
+     background-color: #eafffa;
+}
+th {
+     color: #0c0ca4;
+     background-color: #ceceff;
+}
+
+
+
+/* ========== 폼 ============== */
+
+form {
+     margin-top: 15px;
+     padding: 20px 25px 25px;
+     background-color: #f7f7ff;
+     border-radius: 10px;
+}
+form label {
+     display: inline-block;
+     width: 150px;
+     margin: 10px 0;
+     color: #373737;
+     font-size: 18px;
+}
+input,
+select,
+textarea {
+     box-sizing: border-box;
+     width: 360px;
+     max-width: 100%;
+     margin: 10px 0;
+     padding: 10px 14px;
+     border: 2px solid #8080ff;
+     border-radius: 8px;
+     background-color: white;
+     font-family: inherit;
+     font-size: 18px;
+}
+textarea {
+     vertical-align: top;
+     resize: vertical;
+}
+input::placeholder,
+textarea::placeholder {
+     color: #a0a0b8;
+}
+input:focus,
+select:focus,
+textarea:focus {
+     outline: none;
+     border-color: #4646e1;
+     box-shadow: 0 0 0 3px #ceceff;
+}
+button {
+     margin: 20px 8px 0 0;
+     padding: 10px 28px;
+     color: white;
+     background-color: #8080ff;
+     border: 1px solid #222222;
+     border-radius: 8px;
+     font-family: inherit;
+     font-size: 18px;
+     font-weight: bold;
+     cursor: pointer;
+}
+button:hover {
+     color: #0e0ed0;
+     text-decoration: underline;
+     background-color: white;
+}
+button.reset:hover {
+     color: white;
+     background-color: rgb(149, 17, 17);
+}
+
+
+
+/* ============== 푸터 ============== */
+
+footer {
+    background-color: white;
+    text-align: center;
+    padding: 15px;
+}
+footer p {
+    margin: 15px 0 10px;
+}

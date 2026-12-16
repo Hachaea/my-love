@@ -18,6 +18,11 @@
       제가 좋아하는 것들을 모아 둔 페이지입니다~!
     </p>
 
+    <p id="stats-text"></p>
+
+    <p id="live-clock"></p>
+    <p id="greeting"></p>
+
     <nav>
       <ul>
         <li><a href="#about">자기소개</a></li>
@@ -47,7 +52,11 @@
       <h2>음악</h2>
       <p>
         좋아하는 노래를 선정하는 기준은 '가사'가 1순위, '멜로디'가 2순위입니다.<br>
-        배경이 칠해져 있는 건, 제가 그 중에서도 가장 좋아하는 노래입니다.
+        이중에서도 제가 가장 좋아하는 노래를 알고 싶다면, '최애곡 강조' 버튼을 눌러주세요.
+      </p>
+
+      <p>
+        <button type="button" id="especially-btn">최애곡 강조: OFF</button>
       </p>
 
       <table border="1">
@@ -173,7 +182,7 @@
       <h2>취향 추천받기</h2>
       <p>비슷한 취향의 음악, 책, 애니메이션이 있다면 추천해 주세요!</p>
 
-      <form action="#" method="get" autocomplete="on">
+      <form id="recommend-form" action="#" method="post" autocomplete="on" novalidate>
 
         <label for="nickname">닉네임</label>
         <input type="text" id="nickname" name="nickname" placeholder="닉네임을 입력하세요" required>
@@ -211,11 +220,28 @@
 
         <label for="message">추천 이유</label>
         <textarea id="message" name="message" rows="5" cols="40"></textarea>
+        <span id="char-count">글자 수: 0</span>
         <br>
 
         <button type="submit">추천하기</button>
         <button class="reset" type="reset">초기화</button>
+
+        <p id="form-msg"></p>
       </form>
+
+      <h3>받은 추천</h3>
+      <p id="received-msg"></p>
+      <p id="received-list"></p>
+      <div id="received-detail"></div>
+    </section>
+
+    <section id="lab">
+      <h2>실험실</h2>
+      <button type="button" id="todays-btn">오늘의 추천</button>
+      <button type="button" id="bg-btn">배경색 바꾸기</button>
+      <button type="button" id="font-up-btn">글자 크게 +</button>
+      <button type="button" id="font-down-btn">글자 작게 -</button>
+      <p id="todays-pick"></p>
     </section>
 
   </main>
@@ -235,6 +261,10 @@
     <p>&copy; 2026 My Love Map<br>Page Creator: JCW</p>
     <a href="#top">맨 위로</a>
   </footer>
+
+  <a id="scroll-bubble" href="#top">어디로 가볼까요?</a>
+
+  <script src="script.js"></script>
 
 </body>
 </html>
